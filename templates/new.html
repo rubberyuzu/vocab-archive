@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}新規追加 — Vocab Archive{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>新規追加</h1>
+</div>
+
+<div class="spinner-overlay" id="spinner">
+  <div class="spinner"></div>
+  <p>AIが解説を生成中です…</p>
+</div>
+
+<form method="post" action="{{ url_for('new_view') }}" id="new-form">
+  <div class="form-group">
+    <label for="expression">Expression *</label>
+    <input type="text" id="expression" name="expression" required
+           placeholder="例: wince">
+  </div>
+  <div class="form-group">
+    <label for="source">Source</label>
+    <input type="text" id="source" name="source"
+           placeholder="例: Never Let Me Go">
+  </div>
+  <div class="form-group">
+    <label for="author">Author</label>
+    <input type="text" id="author" name="author"
+           placeholder="例: Kazuo Ishiguro">
+  </div>
+  <div class="form-group">
+    <label for="original_sentence">Original Sentence</label>
+    <textarea id="original_sentence" name="original_sentence"
+              placeholder="例: He winced at the memory."></textarea>
+  </div>
+  <div class="form-group">
+    <label for="memo">Memo</label>
+    <textarea id="memo" name="memo"
+              placeholder="個人的なメモ・気づきなど"></textarea>
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">AIで生成して保存</button>
+    <a href="{{ url_for('list_view') }}" class="btn btn-secondary">キャンセル</a>
+  </div>
+</form>
+
+<script>
+  document.getElementById('new-form').addEventListener('submit', () => {
+    document.getElementById('spinner').classList.add('visible');
+  });
+</script>
+{% endblock %}

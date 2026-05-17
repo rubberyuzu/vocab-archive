@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}{{ entry.expression }} — ゆずち単語{% endblock %}
+
+{% block content %}
+<div class="detail-header">
+  <h1>
+    {{ entry.expression }}
+    {% if entry.occurrences|length > 1 %}
+      <span class="occ-count-badge">{{ entry.occurrences|length }} 用例</span>
+    {% endif %}
+  </h1>
+  {% if entry.genre %}<p class="source-line">{{ entry.genre }}</p>{% endif %}
+</div>
+
+<div class="detail-grid">
+
+  <div class="detail-field full">
+    <label>意味</label>
+    <p>{{ entry.meaning_jp | highlight(entry.expression) }}</p>
+  </div>
+
+  <div class="detail-field full">
+    <label>ニュアンス</label>
+    <p>{{ entry.nuance_jp | highlight(entry.expression) }}</p>
+  </div>
+
+  <div class="detail-field">
+    <label>Register</label>
+    <p>{{ entry.register or '—' }}</p>
+  </div>
+
+  <div class="detail-field">
+    <label>重要度</label>
+    {% if entry.importance is not none %}
+    <div class="importance-display">
+      <span>{{ "%.1f"|format(entry.importance) }}</span>
+      <div class="importance-track">
+        <span style="width:{{ (entry.importance * 100)|int }}%"></span>
+      </div>
+    </div>
+    {% else %}<p>—</p>{% endif %}
+  </div>
+
+  <div class="detail-field full">
+    <label>Collocations</label>
+    <p>{{ entry.collocations | highlight(entry.expression) }}</p>
+  </div>
+
+  <div class="detail-field full">
+    <label>Example Sentences</label>
+    <p>{{ entry.example_sentences | highlight(entry.expression) }}</p>
+  </div>
+
+  <div class="detail-field full">
+    <label>Literary Usage / 創作メモ</label>
+    <p>{{ entry.literary_usage | highlight(entry.expression) }}</p>
+  </div>
+
+  {% if entry.memo %}
+  <div class="detail-field full">
+    <label>Memo</label>
+    <p>{{ entry.memo | highlight(entry.expression) }}</p>
+  </div>
+  {% endif %}
+
+  <div class="detail-field full">
+    <label>Tags</label>
+    {% if tags %}
+    <div class="detail-tags">
+      {% for t in tags %}
+        <a href="{{ url_for('list_view', tag=t) }}" class="tag-chip">{{ t }}</a>
+      {% endfor %}
+    </div>
+    {% else %}<p>—</p>{% endif %}
+  </div>
+
+  <!-- Notes (後から追加メモ) -->
+  <div class="detail-field full">
+    <label>メモ <span style="font-weight:400; font-size:10px; color:var(--text-3)">後から追加</span></label>
+    <form method="post" action="{{ url_for('update_notes_view', entry_id=entry.id) }}">
+      <textarea name="notes" class="notes-textarea"
+                placeholder="気づき・関連語・用例など…">{{ entry.notes or '' }}</textarea>
+      <button type="submit" class="btn btn-sm btn-primary" style="margin-top:8px">保存</button>
+    </form>
+  </div>
+
+  <!-- Occurrences -->
+  <div class="detail-field full">
+    <label>用例</label>
+    <div class="occurrences-list">
+
+      {% for occ in entry.occurrences %}
+      <details class="occ-details">
+        <summary class="occ-summary">
+          <span class="occ-summary-text">
+            {% if occ.source or occ.author %}
+              {{ occ.source or '' }}{% if occ.author %} — {{ occ.author }}{% endif %}
+            {% else %}
+              <em style="color:var(--text-3)">出典未入力</em>
+            {% endif %}
+          </span>
+          <form method="post"
+                action="{{ url_for('delete_occurrence_view', occ_id=occ.id) }}"
+                onsubmit="return confirm('削除しますか？');"
+                style="display:inline; margin-left:auto;">
+            <button type="submit" class="occurrence-delete">✕</button>
+          </form>
+        </summary>
+        <form method="post" action="{{ url_for('edit_occurrence_view', occ_id=occ.id) }}"
+              class="occ-edit-form">
+          <input type="hidden" name="entry_id" value="{{ entry.id }}">
+          <div class="occ-field">
+            <label>Source</label>
+            <input type="text" name="source" value="{{ occ.source or '' }}" placeholder="作品名">
+          </div>
+          <div class="occ-field">
+            <label>Author</label>
+            <input type="text" name="author" value="{{ occ.author or '' }}" placeholder="著者名">
+          </div>
+          <div class="occ-field">
+            <label>Original Sentence</label>
+            <textarea name="original_sentence" rows="2"
+                      placeholder="原文">{{ occ.original_sentence or '' }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-sm btn-primary">保存</button>
+        </form>
+      </details>
+      {% endfor %}
+
+      <!-- 用例追加フォーム -->
+      <details class="occ-details occ-add">
+        <summary class="occ-summary">＋ 用例を追加</summary>
+        <form method="post"
+              action="{{ url_for('add_occurrence_to_entry_view', entry_id=entry.id) }}"
+              class="occ-edit-form">
+          <div class="occ-field">
+            <label>Source</label>
+            <input type="text" name="source" placeholder="作品名">
+          </div>
+          <div class="occ-field">
+            <label>Author</label>
+            <input type="text" name="author" placeholder="著者名">
+          </div>
+          <div class="occ-field">
+            <label>Original Sentence</label>
+            <textarea name="original_sentence" rows="2" placeholder="原文"></textarea>
+          </div>
+          <button type="submit" class="btn btn-sm btn-primary">追加</button>
+        </form>
+      </details>
+
+    </div>
+  </div>
+
+</div>
+
+<div class="detail-meta">
+  登録日: {{ entry.created_at[:10] }}
+</div>
+
+<div class="detail-actions">
+  <a href="{{ url_for('edit_view', entry_id=entry.id) }}" class="btn btn-secondary">編集</a>
+  <form method="post" action="{{ url_for('delete_view', entry_id=entry.id) }}"
+        onsubmit="return confirm('このエントリをすべて削除しますか？');" style="display:inline;">
+    <button type="submit" class="btn btn-danger">削除</button>
+  </form>
+  <a href="{{ url_for('list_view') }}" class="btn btn-secondary">← 一覧</a>
+</div>
+{% endblock %}
