@@ -4,6 +4,7 @@ from pathlib import Path
 import os
 _db_dir = os.environ.get("DB_DIR", str(Path(__file__).parent))
 DB_PATH = Path(_db_dir) / "vocab.db"
+Path(_db_dir).mkdir(parents=True, exist_ok=True)
 
 
 def get_conn():
