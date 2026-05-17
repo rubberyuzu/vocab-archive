@@ -2,9 +2,7 @@ import sqlite3
 from pathlib import Path
 
 import os
-_db_dir = os.environ.get("DB_DIR", str(Path(__file__).parent))
-DB_PATH = Path(_db_dir) / "vocab.db"
-Path(_db_dir).mkdir(parents=True, exist_ok=True)
+DB_PATH = Path(os.environ.get("DB_PATH", str(Path(__file__).parent / "vocab.db")))
 
 
 def get_conn():
