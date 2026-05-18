@@ -81,6 +81,8 @@
       <option value="" {% if sort == '' %}selected{% endif %}>新しい順</option>
       <option value="importance_desc" {% if sort == 'importance_desc' %}selected{% endif %}>重要度↑</option>
       <option value="importance_asc" {% if sort == 'importance_asc' %}selected{% endif %}>重要度↓</option>
+      <option value="alpha_asc" {% if sort == 'alpha_asc' %}selected{% endif %}>A → Z</option>
+      <option value="occ_desc" {% if sort == 'occ_desc' %}selected{% endif %}>用例数↑</option>
     </select>
   </form>
   <div class="view-toggle">
@@ -106,6 +108,7 @@
   <div class="entry-grid" id="card-view">
     {% for e in entries %}
     <div class="entry-card">
+      <a href="{{ url_for('detail_view', entry_id=e.id) }}" class="card-cover-link" aria-hidden="true" tabindex="-1"></a>
       <h3>
         <a href="{{ url_for('detail_view', entry_id=e.id) }}">{{ e.expression }}</a>
         {% if e.occ_count and e.occ_count > 1 %}
@@ -129,7 +132,7 @@
       {% if e.tags %}
       <div class="card-tags">
         {% for t in e.tags.split(',') %}{% set t = t.strip() %}{% if t %}
-          <a href="{{ url_for('list_view', tag=t) }}" class="tag-chip">{{ t }}</a>
+          <a href="{{ url_for('list_view', tag=t) }}" class="tag-chip" onclick="event.stopPropagation()">{{ t }}</a>
         {% endif %}{% endfor %}
       </div>
       {% endif %}
