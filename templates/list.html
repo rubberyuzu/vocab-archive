@@ -100,7 +100,7 @@
 </div>
 {% endif %}
 
-<p class="entry-count">{{ entries|length }} 件</p>
+<p class="entry-count" id="entry-list">{{ entries|length }} 件</p>
 
 {% if entries %}
 
@@ -216,6 +216,10 @@
   document.getElementById('search-input')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') document.getElementById('filter-form').submit();
   });
+
+  if (window.location.search) {
+    document.getElementById('entry-list')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }
 
   document.querySelector('.bottom-nav-item[href]')?.addEventListener('click', (e) => {
     e.preventDefault();
