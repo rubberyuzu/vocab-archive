@@ -216,5 +216,10 @@
   document.getElementById('search-input')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') document.getElementById('filter-form').submit();
   });
+
+  document.querySelector('.bottom-nav-item[href]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 </script>
 {% endblock %}
