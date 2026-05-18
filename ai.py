@@ -54,7 +54,7 @@ Memo: {memo}
 {{
   "expression": "入力された表現",
   "meaning_jp": "日本語の意味（簡潔に）",
-  "dict_definition": "Longman・Oxford・Collins など権威ある英英辞書の定義スタイルに基づいた日本語訳。品詞・核心的意味・代表的な用法を含む。上の辞書参照データも参考にすること。",
+  "dict_definition": "Longman・Oxford・Collins など権威ある英英辞書の定義スタイルに基づいた解説。必ず日本語で書くこと。品詞・核心的意味・代表的な用法を含む。上の辞書参照データも参考にすること。",
   "dict_source": "定義の主な参照辞書名（例: Longman Dictionary of Contemporary English / Oxford Advanced Learner's）",
   "nuance_jp": "日本語でのニュアンス説明（2文以内で簡潔に）",
   "register": "レジスター（literary / formal / neutral / colloquial など）",
