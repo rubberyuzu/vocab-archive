@@ -75,8 +75,8 @@ Memo: {memo}
 def _calculate_importance(expression: str, data: dict) -> float:
     """
     Importance for an English literature student.
-    zipf >= 5.5 → 1.0 (essential: must know, like 'look', 'feel', 'love')
-    Otherwise: 60% corpus frequency + 20% literary value + 20% replaceability
+    zipf >= 4.0 → 1.0 (grief/pain/love level)
+    Below 4.0: piecewise base score + literary register bonus (+0.1) or tag bonus (+0.05)
     """
     try:
         from wordfreq import zipf_frequency
@@ -84,35 +84,34 @@ def _calculate_importance(expression: str, data: dict) -> float:
     except Exception:
         zipf = 3.0
 
-    # grief/pain/love level and above → 1.0 (essential literary vocabulary)
     if zipf >= 4.0:
         return 1.0
 
-    # Axis A (70%): quadratic curve over [0, 4.0] → [0.1, 0.9]
-    # Quadratic punishes rarity more steeply than linear, giving wider spread
-    freq_score = max(0.1, min(0.9, 0.1 + 0.8 * (zipf / 4.0) ** 2))
+    # Piecewise linear tuned for lit students:
+    # 3.2-4.0 → 0.80-0.90  (melancholy, sublime)
+    # 2.5-3.2 → 0.50-0.80  (wince, forage, ephemeral)
+    # 1.5-2.5 → 0.20-0.50  (sycophant)
+    # 0.0-1.5 → 0.10-0.20  (tintinnabulation)
+    if zipf >= 3.2:
+        base = 0.8 + (zipf - 3.2) / 0.8 * 0.1
+    elif zipf >= 2.5:
+        base = 0.5 + (zipf - 2.5) / 0.7 * 0.3
+    elif zipf >= 1.5:
+        base = 0.2 + (zipf - 1.5) / 1.0 * 0.3
+    else:
+        base = max(0.1, 0.1 + zipf / 1.5 * 0.1)
 
-    # Axis B (15%): literary/thematic value from register and tags
+    # Literary/archaic/poetic register: +0.1; key emotional/aesthetic tags: +0.05
     register = (data.get('register') or '').lower()
     tags = (data.get('tags') or '').lower()
-    literary_keywords = {'emotion', 'psychological', 'nature', 'tragedy', 'mortality',
-                         'time', 'memory', 'love', 'death', 'longing', 'beauty', 'sublime'}
-    lit_score = 0.5
-    if any(k in register for k in ('literary', 'poetic')):
-        lit_score = 0.8
-    elif 'archaic' in register:
-        lit_score = 0.65
-    elif any(k in tags for k in literary_keywords):
-        lit_score = 0.7
+    lit_tags = {'emotion', 'psychological', 'tragedy', 'mortality',
+                'memory', 'longing', 'beauty', 'sublime'}
+    if any(k in register for k in ('literary', 'poetic', 'archaic')):
+        base += 0.1
+    elif any(k in tags for k in lit_tags):
+        base += 0.05
 
-    # Axis C (15%): replaceability (fewer synonyms = harder to substitute)
-    syn_count = len([s for s in (data.get('synonyms') or '').split(',') if s.strip()])
-    replace_score = max(0.2, min(0.85, 0.85 - syn_count * 0.07))
-
-    raw = 0.7 * freq_score + 0.15 * lit_score + 0.15 * replace_score
-    # Very rare words (zipf < 2.0): cap at 0.3 regardless of literary bonus
-    ceiling = 0.3 if zipf < 2.0 else 0.9
-    return round(max(0.1, min(ceiling, raw)), 1)
+    return round(max(0.1, min(0.9, base)), 1)
 
 
 def generate(
