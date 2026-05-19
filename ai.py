@@ -74,21 +74,29 @@ Memo: {memo}
 
 def _calculate_importance(expression: str, data: dict) -> float:
     """
-    Compute importance from real corpus frequency + literary/replaceability factors.
-    Axis A (60%): wordfreq Zipf score (actual English corpus frequency)
-    Axis B (20%): literary/thematic value derived from register and tags
-    Axis C (20%): replaceability (fewer synonyms = harder to replace = higher score)
+    Importance for an English literature student.
+    zipf >= 5.5 → 1.0 (essential: must know, like 'look', 'feel', 'love')
+    Otherwise: 60% corpus frequency + 20% literary value + 20% replaceability
     """
     try:
         from wordfreq import zipf_frequency
-        # Zipf scale: ~2=very rare, ~4=medium, ~6=common, ~8=the/and
         zipf = zipf_frequency(expression.lower(), 'en')
-        # Normalize to 0.1-0.9: zipf 2→0.1, 6→0.9
-        freq_score = max(0.1, min(0.9, (zipf - 2) / 4 * 0.8 + 0.1))
     except Exception:
-        freq_score = 0.5
+        zipf = 3.0
 
-    # Axis B: literary importance from register and tags
+    # Essential vocabulary: any student must know these
+    if zipf >= 5.5:
+        return 1.0
+
+    # Axis A: piecewise frequency score
+    if zipf >= 4.0:
+        freq_score = 0.7 + (zipf - 4.0) / 1.5 * 0.2   # 0.70 – 0.90
+    elif zipf >= 2.5:
+        freq_score = 0.3 + (zipf - 2.5) / 1.5 * 0.4   # 0.30 – 0.70
+    else:
+        freq_score = max(0.1, zipf / 2.5 * 0.2 + 0.1)  # 0.10 – 0.30
+
+    # Axis B: literary/thematic value from register and tags
     register = (data.get('register') or '').lower()
     tags = (data.get('tags') or '').lower()
     literary_keywords = {'emotion', 'psychological', 'nature', 'tragedy', 'mortality',
@@ -98,18 +106,17 @@ def _calculate_importance(expression: str, data: dict) -> float:
         lit_score = 0.8
     elif 'archaic' in register:
         lit_score = 0.65
-    elif 'formal' in register:
-        lit_score = 0.55
     elif any(k in tags for k in literary_keywords):
         lit_score = 0.7
 
-    # Axis C: replaceability — fewer synonyms → more unique → higher score
-    synonyms_raw = data.get('synonyms') or ''
-    syn_count = len([s for s in synonyms_raw.split(',') if s.strip()])
-    replace_score = max(0.2, min(0.9, 0.9 - syn_count * 0.08))
+    # Axis C: replaceability (fewer synonyms = harder to substitute)
+    syn_count = len([s for s in (data.get('synonyms') or '').split(',') if s.strip()])
+    replace_score = max(0.2, min(0.85, 0.85 - syn_count * 0.07))
 
     raw = 0.6 * freq_score + 0.2 * lit_score + 0.2 * replace_score
-    return round(max(0.1, min(0.9, raw)), 1)
+    # Very rare words (zipf < 2): cap at 0.3 regardless of literary bonus
+    ceiling = 0.3 if zipf < 2.0 else 0.9
+    return round(max(0.1, min(ceiling, raw)), 1)
 
 
 def generate(
