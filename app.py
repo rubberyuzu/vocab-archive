@@ -18,7 +18,7 @@ def highlight_filter(text, expression):
     if not text or not expression:
         return Markup(text or "")
     escaped = Markup.escape(text)
-    pattern = re.compile(r"(" + re.escape(expression) + r")", re.IGNORECASE)
+    pattern = re.compile(r"(\b" + re.escape(expression) + r"\w*)", re.IGNORECASE)
     return Markup(pattern.sub(r'<mark class="expr-mark">\1</mark>', str(escaped)))
 
 

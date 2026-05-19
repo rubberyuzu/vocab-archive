@@ -59,18 +59,18 @@ Memo: {memo}
   "nuance_jp": "日本語でのニュアンス説明（2文以内で簡潔に）",
   "register": "レジスター（literary / formal / neutral / colloquial など）",
   "collocations": "コロケーション（カンマ区切り）",
-  "example_sentences": "英語の例文（1〜2文）。複数ある場合は改行（\\n）で区切る",
+  "example_sentences": "英語の例文（1〜2文）。複数ある場合は改行（\\n）で区切る。Original Sentenceを流用・改変せず、完全に新規の文を作ること",
   "original_sentence": "入力されたオリジナル文そのまま",
   "source": "入力された出典そのまま",
   "author": "入力された著者名そのまま",
   "genre": "ジャンル（novel / poetry / drama など）",
   "literary_usage": "文学的用法・創作メモ（日本語）",
   "synonyms": "類語をカンマ区切りで列挙。各語に日本語訳を括弧で添える。例: squint (眼を細める), flinch (ひるむ), recoil (後退りする)",
-  "importance": 以下の基準で算出した 0.0〜1.0 の数値（小数第1位まで）。3つの軸の平均を取ること:
-    (A) 英語全体での使用頻度（corpus頻度）: 日常的・基本語=1.0、専門語・古語=0.0
-    (B) 英文学（小説・詩・演劇）での出現頻度と重要性: 主要作品に多出=1.0、ほぼ出現しない=0.0
-    (C) 表現の代替しにくさ（語感・ニュアンスの独自性）: 唯一無二=1.0、類義語で代替容易=0.0
-    例: "melancholy"→0.8, "wince"→0.6, "ephemeral"→0.7, "sycophant"→0.5, "tintinnabulation"→0.3,
+  "importance": 以下の基準で算出した 0.0〜1.0 の数値（小数第1位まで）。英文学専攻の学習者視点で評価すること。3つの軸の平均を取ること:
+    (A) 英語全体での使用頻度（corpus頻度）: "the/and/look"=1.0, "grief/pain"=0.8, "wince"=0.6, "ephemeral"=0.5, "sycophant"=0.3, "tintinnabulation"=0.1
+    (B) 英文学（小説・詩・演劇）での出現頻度と重要性: "love/death/heart"=1.0, "melancholy/sublime"=0.9, "solitude"=0.7, "wince"=0.5, "squint"=0.3, "tintinnabulation"=0.1
+    (C) 英文学を学ぶ上での習得優先度（知っておくべき度）: "grief/longing"=1.0, "melancholy/wistful"=0.8, "ephemeral"=0.7, "wince"=0.5, "sycophant"=0.4, "tintinnabulation"=0.1
+    重要: スコアは0.1〜0.9の範囲に現実的に分布させること。一般的な語は高く、難解・稀少語は低く評価すること。0.5〜0.7に集中させず、語の実際の重要度を正直に反映すること。
   "tags": "tags in English only, comma-separated (e.g. emotion, nature, archaic)"
 }}"""
 
