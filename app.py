@@ -18,7 +18,9 @@ def highlight_filter(text, expression):
     if not text or not expression:
         return Markup(text or "")
     escaped = Markup.escape(text)
-    pattern = re.compile(r"(\b" + re.escape(expression) + r"\w*)", re.IGNORECASE)
+    # For words ending in 'e' (forage→foraging, wince→winced), strip 'e' to get stem
+    stem = expression[:-1] if expression.endswith('e') and len(expression) >= 5 else expression
+    pattern = re.compile(r"(\b" + re.escape(stem) + r"\w*)", re.IGNORECASE)
     return Markup(pattern.sub(r'<mark class="expr-mark">\1</mark>', str(escaped)))
 
 
