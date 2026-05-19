@@ -110,6 +110,13 @@
   </div>
   {% endif %}
 
+  {% if entry.word_family %}
+  <div class="detail-field full">
+    <label>語族 (Word Family)</label>
+    <p>{{ entry.word_family }}</p>
+  </div>
+  {% endif %}
+
   {% if entry.memo %}
   <div class="detail-field full">
     <label>Memo</label>

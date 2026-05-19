@@ -42,6 +42,7 @@ def init_db():
                 dict_definition   TEXT,
                 dict_source       TEXT,
                 synonyms          TEXT,
+                word_family       TEXT,
                 created_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
@@ -60,7 +61,7 @@ def init_db():
             "SELECT column_name FROM information_schema.columns WHERE table_name = 'expressions'"
         )
         existing = {row["column_name"] for row in cur.fetchall()}
-        for col in ["notes", "dict_definition", "dict_source", "synonyms"]:
+        for col in ["notes", "dict_definition", "dict_source", "synonyms", "word_family"]:
             if col not in existing:
                 cur.execute(f"ALTER TABLE expressions ADD COLUMN {col} TEXT")
 
@@ -70,7 +71,7 @@ def _normalize(data: dict) -> dict:
         "expression", "meaning_jp", "nuance_jp", "register",
         "collocations", "example_sentences", "genre", "literary_usage",
         "tags", "memo", "original_sentence", "source", "author",
-        "dict_definition", "dict_source", "synonyms",
+        "dict_definition", "dict_source", "synonyms", "word_family",
     ]
     result = dict(data)
     for k in text_keys:
@@ -93,7 +94,7 @@ def insert(data: dict) -> int:
     expr_keys = ["expression", "meaning_jp", "nuance_jp", "register",
                  "collocations", "example_sentences", "genre", "literary_usage",
                  "importance", "tags", "memo", "notes",
-                 "dict_definition", "dict_source", "synonyms"]
+                 "dict_definition", "dict_source", "synonyms", "word_family"]
     cols = ", ".join(expr_keys)
     placeholders = ", ".join(f"%({k})s" for k in expr_keys)
     with get_conn() as conn:

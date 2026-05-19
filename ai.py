@@ -71,7 +71,8 @@ Memo: {memo}
     (B) 英文学（小説・詩・演劇）での出現頻度と重要性: "love/death/heart"=1.0, "melancholy/sublime"=0.9, "solitude"=0.7, "wince"=0.5, "squint"=0.3, "tintinnabulation"=0.1
     (C) 英文学を学ぶ上での習得優先度（知っておくべき度）: "grief/longing"=1.0, "melancholy/wistful"=0.8, "ephemeral"=0.7, "wince"=0.5, "sycophant"=0.4, "tintinnabulation"=0.1
     重要: スコアは0.1〜0.9の範囲に現実的に分布させること。一般的な語は高く、難解・稀少語は低く評価すること。0.5〜0.7に集中させず、語の実際の重要度を正直に反映すること。
-  "tags": "tags in English only, comma-separated (e.g. emotion, nature, archaic)"
+  "tags": "tags in English only, comma-separated (e.g. emotion, nature, archaic)",
+  "word_family": "同じ語根を持つ関連語を列挙。各語に品詞と日本語訳を添える。例: comprehend (動詞・理解する), comprehensive (形容詞・包括的な), comprehension (名詞・理解)。語族が特にない単語（固有の派生語が少ない場合）は空文字列にすること。"
 }}"""
 
 
