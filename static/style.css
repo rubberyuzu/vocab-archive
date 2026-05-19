@@ -427,6 +427,18 @@ mark.expr-mark {
   margin-left: 6px; vertical-align: middle;
 }
 
+/* ── Speak button ── */
+.speak-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: 1.5px solid var(--border);
+  border-radius: 999px; padding: 2px 10px; font-size: 16px;
+  cursor: pointer; color: var(--text-2); margin-left: 10px;
+  vertical-align: middle; transition: border-color 0.15s, color 0.15s;
+}
+.speak-btn:hover { border-color: var(--accent); color: var(--accent); }
+.speak-btn.speaking { border-color: var(--accent); color: var(--accent); animation: pulse 0.8s infinite alternate; }
+@keyframes pulse { from { opacity: 1; } to { opacity: 0.4; } }
+
 /* ── Notes textarea ── */
 .notes-textarea {
   width: 100%; padding: 10px 12px;
