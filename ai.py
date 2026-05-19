@@ -84,19 +84,15 @@ def _calculate_importance(expression: str, data: dict) -> float:
     except Exception:
         zipf = 3.0
 
-    # Essential vocabulary: any student must know these
-    if zipf >= 5.5:
+    # grief/pain/love level and above → 1.0 (essential literary vocabulary)
+    if zipf >= 4.0:
         return 1.0
 
-    # Axis A: piecewise frequency score
-    if zipf >= 4.0:
-        freq_score = 0.7 + (zipf - 4.0) / 1.5 * 0.2   # 0.70 – 0.90
-    elif zipf >= 2.5:
-        freq_score = 0.3 + (zipf - 2.5) / 1.5 * 0.4   # 0.30 – 0.70
-    else:
-        freq_score = max(0.1, zipf / 2.5 * 0.2 + 0.1)  # 0.10 – 0.30
+    # Axis A (70%): quadratic curve over [0, 4.0] → [0.1, 0.9]
+    # Quadratic punishes rarity more steeply than linear, giving wider spread
+    freq_score = max(0.1, min(0.9, 0.1 + 0.8 * (zipf / 4.0) ** 2))
 
-    # Axis B: literary/thematic value from register and tags
+    # Axis B (15%): literary/thematic value from register and tags
     register = (data.get('register') or '').lower()
     tags = (data.get('tags') or '').lower()
     literary_keywords = {'emotion', 'psychological', 'nature', 'tragedy', 'mortality',
@@ -109,12 +105,12 @@ def _calculate_importance(expression: str, data: dict) -> float:
     elif any(k in tags for k in literary_keywords):
         lit_score = 0.7
 
-    # Axis C: replaceability (fewer synonyms = harder to substitute)
+    # Axis C (15%): replaceability (fewer synonyms = harder to substitute)
     syn_count = len([s for s in (data.get('synonyms') or '').split(',') if s.strip()])
     replace_score = max(0.2, min(0.85, 0.85 - syn_count * 0.07))
 
-    raw = 0.6 * freq_score + 0.2 * lit_score + 0.2 * replace_score
-    # Very rare words (zipf < 2): cap at 0.3 regardless of literary bonus
+    raw = 0.7 * freq_score + 0.15 * lit_score + 0.15 * replace_score
+    # Very rare words (zipf < 2.0): cap at 0.3 regardless of literary bonus
     ceiling = 0.3 if zipf < 2.0 else 0.9
     return round(max(0.1, min(ceiling, raw)), 1)
 
