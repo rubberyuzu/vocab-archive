@@ -1,0 +1,6 @@
+{
+  "name": "ゆずち単語 — Vocab Archive",
+  "description": "英文学の語彙・文学的表現を記録し、AI解説・例文・ニュアンスを管理する語彙アーカイブ",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

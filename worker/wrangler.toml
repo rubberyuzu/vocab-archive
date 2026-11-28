@@ -1,0 +1,11 @@
+name = "vocab-archive-api"
+main = "src/index.ts"
+compatibility_date = "2025-04-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://rubberyuzu.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vocab-archive-db"
+database_id = "8925450b-7c48-4632-97d6-02e17cabeda3"
